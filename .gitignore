@@ -3,6 +3,8 @@
 ._*
 core
 *.dSYM
+.idea
+.DS_Store
 
 # Generated files
 qtest

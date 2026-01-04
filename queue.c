@@ -26,7 +26,14 @@
 queue_t *queue_new(void) {
     queue_t *q = malloc(sizeof(queue_t));
     /* What if malloc returned NULL? */
-    q->head = NULL;
+    for (int i=0; q == NULL && i<=5; i++) {
+        q = malloc(sizeof(queue_t));
+    }
+    if (q != NULL) {
+        q->head = NULL;
+        q->tail = NULL;
+        q->size = 0;
+    }
     return q;
 }
 
@@ -37,7 +44,22 @@ queue_t *queue_new(void) {
 void queue_free(queue_t *q) {
     /* How about freeing the list elements and the strings? */
     /* Free queue structure */
+    if (q == NULL) {
+        return;
+    }
+    q->tail = NULL;
+    while (q->head != NULL) {
+        list_ele_t *tmp = q->head;
+        q->head = q->head->next;
+
+        tmp->next = NULL;
+        free(tmp->value);
+        tmp->value = NULL;
+        free(tmp);
+        tmp = NULL;
+    }
     free(q);
+    q = NULL;
 }
 
 /**
@@ -53,13 +75,39 @@ void queue_free(queue_t *q) {
  * @return false if q is NULL, or memory allocation failed
  */
 bool queue_insert_head(queue_t *q, const char *s) {
-    list_ele_t *newh;
     /* What should you do if the q is NULL? */
-    newh = malloc(sizeof(list_ele_t));
+    if (q == NULL) {
+        return false;
+    }
+
+    list_ele_t *newh;
+    newh = (list_ele_t*)malloc(sizeof(list_ele_t));
+    for (int i=0; newh == NULL && i<=5; i++) {
+        newh = (list_ele_t*)malloc(sizeof(list_ele_t));
+    }
+    if (newh == NULL) {
+        return false;
+    }
+
     /* Don't forget to allocate space for the string and copy it */
     /* What if either call to malloc returns NULL? */
+    newh->value = (char*)malloc(sizeof(*s) * (strlen(s) + 1));
+    for (int i=0; newh->value == NULL && i<=5; i++) {
+        newh->value = (char*)malloc(sizeof(*s) * (strlen(s) + 1));
+    }
+    if (newh->value == NULL) {
+        free(newh);
+        newh = NULL;
+        return false;
+    }
+    strcpy(newh->value, s);
+
     newh->next = q->head;
     q->head = newh;
+    q->size++;
+    if (q->tail == NULL) {
+        q->tail = newh;
+    }
     return true;
 }
 
@@ -78,7 +126,36 @@ bool queue_insert_head(queue_t *q, const char *s) {
 bool queue_insert_tail(queue_t *q, const char *s) {
     /* You need to write the complete code for this function */
     /* Remember: It should operate in O(1) time */
-    return false;
+    list_ele_t *newh;
+    if (q == NULL) {
+        return false;
+    }
+    newh = (list_ele_t*)malloc(sizeof(list_ele_t));
+    for (int i=0; newh == NULL && i<=5; i++) {
+        newh = (list_ele_t*)malloc(sizeof(list_ele_t));
+    }
+    if (newh == NULL) {
+        return false;
+    }
+    newh->value = (char*)malloc(sizeof(*s) * (strlen(s) + 1));
+    for (int i=0; newh->value == NULL && i<=5; i++) {
+        newh->value = (char*)malloc(sizeof(*s) * (strlen(s) + 1));
+    }
+    if (newh->value == NULL) {
+        free(newh);
+        newh = NULL;
+        return false;
+    }
+    strcpy(newh->value, s);
+    newh->next = NULL;
+    if (q->tail == NULL) {
+        q->head = newh;
+    } else {
+        q->tail->next = newh;
+    }
+    q->tail = newh;
+    q->size++;
+    return true;
 }
 
 /**
@@ -100,7 +177,25 @@ bool queue_insert_tail(queue_t *q, const char *s) {
  */
 bool queue_remove_head(queue_t *q, char *buf, size_t bufsize) {
     /* You need to fix up this code. */
+    if (q == NULL || q->size == 0) {
+        return false;
+    }
+
+    list_ele_t *cur = q->head;
     q->head = q->head->next;
+    if (q->head == NULL) {
+        q->tail = NULL;
+    }
+    q->size--;
+
+    if (buf != NULL) {
+        size_t length = strlen(cur->value) >= (bufsize-1) ? (bufsize-1) : strlen(cur->value);
+        strncpy(buf, cur->value, length);
+        buf[length] = '\0';
+    }
+    cur->next = NULL;
+    free(cur->value);
+    free(cur);
     return true;
 }
 
@@ -117,7 +212,10 @@ bool queue_remove_head(queue_t *q, char *buf, size_t bufsize) {
 size_t queue_size(queue_t *q) {
     /* You need to write the code for this function */
     /* Remember: It should operate in O(1) time */
-    return 0;
+    if (q == NULL) {
+        return 0;
+    }
+    return q->size;
 }
 
 /**
@@ -131,4 +229,17 @@ size_t queue_size(queue_t *q) {
  */
 void queue_reverse(queue_t *q) {
     /* You need to write the code for this function */
+    if (q == NULL || q->size == 0) {
+        return;
+    }
+    list_ele_t *pre = NULL;
+    list_ele_t *cur = q->head;
+    q->head = q->tail;
+    q->tail = cur;
+    while (cur != NULL) {
+        list_ele_t *next = cur->next;
+        cur->next = pre;
+        pre = cur;
+        cur = next;
+    }
 }
